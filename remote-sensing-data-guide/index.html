@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERTH 4010 Remote Sensing Data Guide</title>
+<style>
+[hidden]{display:none!important}body{margin:0}:root{color-scheme:light}
+/* Layout: single reading column; short guidance, then a filterable source directory grouped by topic, then QGIS how-to. */
+:root{--bg:#f7faf9;--surface:#e9f0ef;--fg:#15282b;--muted:#4d6367;--line:#c5d3d2;--accent:#00666f;--on-accent:#fff;
+--display:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b1e;--surface:#19292d;--fg:#e2ecec;--muted:#9fb3b6;--line:#32464a;--accent:#67c7cd;--on-accent:#0f1b1e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b1e;--surface:#19292d;--fg:#e2ecec;--muted:#9fb3b6;--line:#32464a;--accent:#67c7cd;--on-accent:#0f1b1e;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body)}
+main{max-width:980px;margin:0 auto;padding-block:40px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:2.4rem}h2{font-size:1.6rem;margin-top:56px}h3{font-size:1.2rem;margin-top:32px}
+p,ul,ol{max-width:68ch;margin:12px 0}li{margin:6px 0}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px}
+.scroll{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;vertical-align:top;padding:9px 16px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface);padding:1px 4px;overflow-wrap:anywhere}
+pre{background:var(--surface);padding:14px;overflow-x:auto}pre code{padding:0;overflow-wrap:normal}
+.filters{display:flex;flex-direction:column;gap:12px;margin:20px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+input[type=search]{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--muted);padding:9px 12px;width:100%;max-width:420px}
+.chips button{font:500 .9rem var(--body);color:var(--fg);background:transparent;border:1px solid var(--line);padding:6px 12px;cursor:pointer}
+.chips button:hover{border-color:var(--accent)}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.src{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:8px 32px;padding:16px 0;border-bottom:1px solid var(--line)}
+.src>*{min-width:0}.src a{font-weight:600}.src p{margin:4px 0}
+.tip{color:var(--muted);font-size:.92rem}
+dl{display:grid;grid-template-columns:78px minmax(0,1fr);gap:2px 8px;margin:0;font-size:.88rem;align-content:start}
+dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.src{grid-template-columns:minmax(0,1fr)}h1{font-size:2rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Where to download remote sensing data</h1>
+<nav aria-label="On this page"><a href="#choose">Choose a dataset</a><a href="#accounts">Accounts</a><a href="#sources">All sources</a><a href="#qgis">Use it in QGIS</a><a href="#scale">Scale factors</a><a href="#cite">Document your data</a></nav>
+</header>
+
+<p> Data collected from satellites or aircraft is most commonly stored in gridded rasters. While companies like Planet Labs and Maxar sell high-resolution satellite imagery, many quality datasets from NASA 
+    and other groups are freely available. Here is a list of some datasets that may be of use in your final projects or beyond.</p>
+
+<section id="choose"><h2>Choose a dataset</h2>
+<p>Start with your question. Then check that the pixel size, dates, and coverage fit your study area. A 10 km rainfall grid cannot distinguish neighborhoods, and a 1 m elevation grid is far more than you need for a country map.</p>
+<div class="scroll"><table><thead><tr><th>If you want to map</th><th>Start with</th></tr></thead><tbody>
+<tr><td>Vegetation health or change</td><td>Sentinel-2 (10 m, since 2015) or Landsat (30 m, longer record)</td></tr>
+<tr><td>Urban heat</td><td>Landsat Level-2 surface temperature; MODIS for daily coverage at 1 km</td></tr>
+<tr><td>Flood or sea level exposure</td><td>A USGS or NOAA lidar DEM in the US; Copernicus DEM elsewhere</td></tr>
+<tr><td>Flooding beneath clouds</td><td>Sentinel-1 radar</td></tr>
+<tr><td>Deforestation</td><td>Global Forest Change</td></tr>
+<tr><td>Fires</td><td>FIRMS for detections, MTBS for US burn severity</td></tr>
+<tr><td>Rainfall or drought</td><td>CHIRPS or IMERG; PRISM or gridMET in the US</td></tr>
+<tr><td>Future climate</td><td>WorldClim</td></tr>
+<tr><td>Air pollution</td><td>SatPM2.5 or Sentinel-5P NO₂</td></tr>
+<tr><td>Who is exposed</td><td>WorldPop or the Global Human Settlement Layer</td></tr>
+</tbody></table></div></section>
+
+<section id="accounts"><h2>Create these free accounts first</h2>
+<p>Three logins cover most of the imagery portals below. Register before you need the data.</p>
+<ul>
+<li><a href="https://urs.earthdata.nasa.gov/users/new" target="_blank" rel="noopener">NASA Earthdata Login</a>: Earthdata Search, AppEEARS, ASF Vertex, and most other NASA downloads.</li>
+<li><a href="https://ers.cr.usgs.gov/register" target="_blank" rel="noopener">USGS EROS</a>: EarthExplorer and Landsat.</li>
+<li><a href="https://dataspace.copernicus.eu/" target="_blank" rel="noopener">Copernicus Data Space</a>: Sentinel imagery. Choose Register from the login screen.</li>
+</ul></section>
+
+<section id="sources"><h2>All sources</h2>
+<div class="filters" id="filters" hidden>
+<label for="q">Search by topic, sensor, or agency</label>
+<input type="search" id="q" placeholder="e.g. rainfall, Landsat, NOAA">
+<div class="chips" id="chips" role="group" aria-label="Filter by topic"></div>
+<div class="chips"><button id="nolog" type="button" aria-pressed="false">No account needed</button></div>
+<div class="muted" id="count" aria-live="polite"></div></div>
+<div id="list">
+<section class="group" data-topic="Satellite imagery"><h3>Satellite imagery</h3>
+<div class="src" data-login="USGS"><div><a href="https://earthexplorer.usgs.gov/" target="_blank" rel="noopener">USGS EarthExplorer</a><p>Landsat, aerial photographs, declassified satellite images, and more.</p><p class="tip">Choose Landsat Collection 2 Level-2 for data already corrected to surface reflectance. Limit cloud cover in the search criteria.</p></div><dl><dt>Detail</dt><dd>30 m (Landsat)</dd><dt>Dates</dt><dd>1972–present</dd><dt>Account</dt><dd>USGS</dd></dl></div>
+<div class="src" data-login="Copernicus"><div><a href="https://browser.dataspace.copernicus.eu/" target="_blank" rel="noopener">Copernicus Browser</a><p>Official source for Sentinel-1 radar, Sentinel-2 optical, Sentinel-3, and Sentinel-5P.</p><p class="tip">Choose Sentinel-2 L2A for surface reflectance. You can view images without downloading them.</p></div><dl><dt>Detail</dt><dd>10 m (Sentinel-2 visible)</dd><dt>Dates</dt><dd>2014–present</dd><dt>Account</dt><dd>Copernicus</dd></dl></div>
+<div class="src" data-login="NASA"><div><a href="https://search.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA Earthdata Search</a><p>Search across NASA&#x27;s Earth science archive, including MODIS, VIIRS, HLS, ECOSTRESS, and SEDAC data.</p><p class="tip">Search by product short name when you know it, such as MOD13Q1 for vegetation indices. NASA planned to stop Suomi NPP deliveries in November 2026; use NOAA-20 or NOAA-21 for newer VIIRS data.</p></div><dl><dt>Detail</dt><dd>Varies</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>NASA Earthdata</dd></dl></div>
+<div class="src" data-login="NASA"><div><a href="https://appeears.earthdatacloud.nasa.gov/" target="_blank" rel="noopener">NASA AppEEARS</a><p>Clips MODIS, Landsat, ECOSTRESS, and other products to your own polygon before download.</p><p class="tip">A good first choice for a small study area. Upload a zipped shapefile and request GeoTIFF.</p></div><dl><dt>Detail</dt><dd>Varies</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>NASA Earthdata</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA Worldview</a><p>Browse daily global imagery of storms, smoke, dust, ice, and fires.</p><p class="tip">Best for finding dates. Snapshots are pictures; follow the data download option for measurements.</p></div><dl><dt>Detail</dt><dd>250 m and coarser</dd><dt>Dates</dt><dd>2000–present (most layers)</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="NASA"><div><a href="https://search.asf.alaska.edu/" target="_blank" rel="noopener">ASF Vertex</a><p>Synthetic aperture radar, which sees through clouds and darkness.</p><p class="tip">Look for radiometrically terrain corrected (RTC) products. Raw radar takes extra processing.</p></div><dl><dt>Detail</dt><dd>About 10 m (Sentinel-1 GRD)</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>NASA Earthdata</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://planetarycomputer.microsoft.com/catalog" target="_blank" rel="noopener">Microsoft Planetary Computer</a><p>Catalog of Landsat, Sentinel, land cover, and climate data.</p><p class="tip">Pair it with the STAC API Browser plugin.</p></div><dl><dt>Detail</dt><dd>Varies</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="Other"><div><a href="https://developers.google.com/earth-engine/datasets" target="_blank" rel="noopener">Google Earth Engine catalog</a><p>Large catalog for cloud analysis, with clear descriptions of bands and units.</p><p class="tip">Requires a registered project and code to export. The catalog is useful reading without an account.</p></div><dl><dt>Detail</dt><dd>Varies</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>Site-specific; see site</dd></dl></div>
+</section>
+<section class="group" data-topic="Aerial &amp; high resolution"><h3>Aerial &amp; high resolution</h3>
+<div class="src" data-login="None"><div><a href="https://apps.nationalmap.gov/downloader/" target="_blank" rel="noopener">The National Map Downloader</a><p>US lidar, elevation, NAIP aerial imagery, hydrography, and topographic maps.</p><p class="tip">Draw your area of interest first. Large areas produce many tiles.</p></div><dl><dt>Detail</dt><dd>1 m or finer (where available)</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://map.openaerialmap.org/" target="_blank" rel="noopener">OpenAerialMap</a><p>Openly licensed drone, aerial, and satellite images shared by contributors.</p><p class="tip">Coverage is patchy, with much from disaster response.</p></div><dl><dt>Detail</dt><dd>Often finer than 1 m</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://vantor.com/company/open-data-program/" target="_blank" rel="noopener">Vantor Open Data Program</a><p>High resolution satellite imagery released for selected disasters. Formerly Maxar Open Data.</p><p class="tip">Check the license, which may restrict commercial use.</p></div><dl><dt>Detail</dt><dd>Finer than 1 m</dd><dt>Dates</dt><dd>Selected events</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://opendata.dc.gov/" target="_blank" rel="noopener">Open Data DC</a><p>Local aerial imagery, lidar, tree canopy, and vector layers for Washington, DC.</p><p class="tip">Search for orthophoto, lidar, or urban tree canopy.</p></div><dl><dt>Detail</dt><dd>Varies</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+</section>
+<section class="group" data-topic="Elevation &amp; ocean floor"><h3>Elevation &amp; ocean floor</h3>
+<div class="src" data-login="Other"><div><a href="https://portal.opentopography.org/" target="_blank" rel="noopener">OpenTopography</a><p>Global DEMs, including Copernicus and SRTM, plus lidar collections.</p><p class="tip">Select a bounding box and download GeoTIFF. Use the Copernicus 30 m DEM for most places outside the US.</p></div><dl><dt>Detail</dt><dd>30 m global; finer lidar</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>Site-specific; see site</dd></dl></div>
+<div class="src" data-login="NASA"><div><a href="https://dwtkns.com/srtm30m/" target="_blank" rel="noopener">SRTM Tile Downloader</a><p>Click a one degree tile on a world map to get elevation.</p><p class="tip">Covers about 60°N to 56°S.</p></div><dl><dt>Detail</dt><dd>30 m</dd><dt>Dates</dt><dd>2000</dd><dt>Account</dt><dd>NASA Earthdata</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://coast.noaa.gov/dataviewer/" target="_blank" rel="noopener">NOAA Data Access Viewer</a><p>Coastal lidar, imagery, and land cover for the US.</p><p class="tip">Requests are emailed to you. Note the vertical datum for sea level work.</p></div><dl><dt>Detail</dt><dd>Often 1 m (lidar)</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://download.gebco.net/" target="_blank" rel="noopener">GEBCO</a><p>Global grid of land elevation and ocean depth.</p><p class="tip">Choose a bounding box and GeoTIFF. Suited to regional maps rather than local flood studies.</p></div><dl><dt>Detail</dt><dd>15 arc-seconds (about 450 m)</dd><dt>Dates</dt><dd>Updated regularly</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+</section>
+<section class="group" data-topic="Land cover &amp; forests"><h3>Land cover &amp; forests</h3>
+<div class="src" data-login="None"><div><a href="https://esa-worldcover.org/en" target="_blank" rel="noopener">ESA WorldCover</a><p>Global land cover in 11 classes.</p><p class="tip">The two years use different algorithms, so differences between them are not all real change.</p></div><dl><dt>Detail</dt><dd>10 m</dd><dt>Dates</dt><dd>2020, 2021</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://www.mrlc.gov/viewer/" target="_blank" rel="noopener">MRLC / NLCD</a><p>National Land Cover Database: US land cover, impervious surface, and tree canopy.</p><p class="tip">Use one product version when comparing years.</p></div><dl><dt>Detail</dt><dd>30 m</dd><dt>Dates</dt><dd>1985 onward (Annual NLCD)</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://livingatlas.arcgis.com/landcoverexplorer/" target="_blank" rel="noopener">Esri Sentinel-2 Land Cover</a><p>Annual global land cover maps, downloadable by tile.</p><p class="tip">Tiles are GeoTIFF and work in QGIS.</p></div><dl><dt>Detail</dt><dd>10 m</dd><dt>Dates</dt><dd>2017 onward</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/download.html" target="_blank" rel="noopener">Global Forest Change</a><p>Tree cover in 2000, and the year of forest loss. Version 1.13.</p><p class="tip">In lossyear, 0 means no loss and 1–25 means 2001–2025. Methods change over time, so be careful with trends.</p></div><dl><dt>Detail</dt><dd>30 m</dd><dt>Dates</dt><dd>2000–2025</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://croplandcros.scinet.usda.gov/" target="_blank" rel="noopener">CroplandCROS</a><p>USDA Cropland Data Layer: crop types across the US.</p><p class="tip">Values are class codes, so never average them.</p></div><dl><dt>Detail</dt><dd>30 m; 10 m in recent years</dd><dt>Dates</dt><dd>Annual</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://soilgrids.org/" target="_blank" rel="noopener">SoilGrids</a><p>Modeled soil properties for the world, informed by satellite data.</p><p class="tip">Check each property&#x27;s conversion factor.</p></div><dl><dt>Detail</dt><dd>250 m</dd><dt>Dates</dt><dd>Not a time series</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+</section>
+<section class="group" data-topic="Fire &amp; disasters"><h3>Fire &amp; disasters</h3>
+<div class="src" data-login="Other"><div><a href="https://firms.modaps.eosdis.nasa.gov/download/" target="_blank" rel="noopener">NASA FIRMS</a><p>Active fire detections as shapefile, CSV, or JSON.</p><p class="tip">Points mark hot pixels, not burn boundaries. Archive requests ask for your email.</p></div><dl><dt>Detail</dt><dd>375 m (VIIRS), 1 km (MODIS)</dd><dt>Dates</dt><dd>2000–present</dd><dt>Account</dt><dd>Site-specific; see site</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://www.mtbs.gov/" target="_blank" rel="noopener">MTBS</a><p>Burn severity and perimeters for large US fires.</p><p class="tip">Covers fires of at least 1,000 acres in the West and 500 in the East.</p></div><dl><dt>Detail</dt><dd>30 m</dd><dt>Dates</dt><dd>1984 onward</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://mapping.emergency.copernicus.eu/activations/" target="_blank" rel="noopener">Copernicus Emergency Mapping</a><p>Flood, fire, and damage extents for disasters worldwide.</p><p class="tip">Open an activation and download its vector package.</p></div><dl><dt>Detail</dt><dd>Varies</dd><dt>Dates</dt><dd>2012 onward</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+</section>
+<section class="group" data-topic="Climate &amp; weather"><h3>Climate &amp; weather</h3>
+<div class="src" data-login="None"><div><a href="https://www.chc.ucsb.edu/data/chirps3" target="_blank" rel="noopener">CHIRPS v3</a><p>Rainfall combining satellites and gauges.</p><p class="tip">Use v3 for new projects. CHIRPS v2 production ends after December 2026.</p></div><dl><dt>Detail</dt><dd>0.05° (about 5 km)</dd><dt>Dates</dt><dd>1981–present</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="NASA"><div><a href="https://gpm.nasa.gov/data/directory" target="_blank" rel="noopener">GPM IMERG</a><p>NASA global precipitation, down to half-hourly.</p><p class="tip">Use the Final Run for research. GIS-ready GeoTIFF versions are the easiest to load.</p></div><dl><dt>Detail</dt><dd>0.1° (about 10 km)</dd><dt>Dates</dt><dd>1998–present</dd><dt>Account</dt><dd>NASA Earthdata</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://prism.oregonstate.edu/" target="_blank" rel="noopener">PRISM</a><p>US temperature and precipitation, interpolated from stations.</p><p class="tip">A gridded climate product, not direct satellite measurement.</p></div><dl><dt>Detail</dt><dd>800 m and 4 km</dd><dt>Dates</dt><dd>1895–present</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://www.climatologylab.org/gridmet.html" target="_blank" rel="noopener">gridMET</a><p>Daily weather for the contiguous US, including humidity, wind, and fire danger.</p><p class="tip">Files are NetCDF, with one band per day.</p></div><dl><dt>Detail</dt><dd>4 km</dd><dt>Dates</dt><dd>1979–present</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="Other"><div><a href="https://cds.climate.copernicus.eu/" target="_blank" rel="noopener">Copernicus Climate Data Store</a><p>ERA5 reanalysis, climate projections, and satellite climate records.</p><p class="tip">Accept each dataset&#x27;s license before downloading. Reanalysis is model output constrained by observations.</p></div><dl><dt>Detail</dt><dd>About 9 km (ERA5-Land)</dd><dt>Dates</dt><dd>1940–present (ERA5)</dd><dt>Account</dt><dd>Site-specific; see site</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://www.worldclim.org/data/index.html" target="_blank" rel="noopener">WorldClim</a><p>Current climate normals and downscaled future projections.</p><p class="tip">Compare several climate models and scenarios, not just one.</p></div><dl><dt>Detail</dt><dd>30 arc-seconds (about 1 km) to 10 arc-minutes</dd><dt>Dates</dt><dd>1970–2000 baseline; to 2100</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="NASA"><div><a href="https://giovanni.gsfc.nasa.gov/giovanni/" target="_blank" rel="noopener">NASA Giovanni</a><p>Maps and time series of NASA atmosphere and water data in the browser.</p><p class="tip">Good for exploring before you commit to a dataset.</p></div><dl><dt>Detail</dt><dd>Varies</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>NASA Earthdata</dd></dl></div>
+</section>
+<section class="group" data-topic="Air quality"><h3>Air quality</h3>
+<div class="src" data-login="None"><div><a href="https://sites.wustl.edu/acag/surface-pm2-5/" target="_blank" rel="noopener">SatPM2.5</a><p>Surface PM2.5 estimated from satellites, models, and monitors.</p><p class="tip">Files are typically NetCDF. Values are estimates, with more uncertainty where monitors are sparse.</p></div><dl><dt>Detail</dt><dd>0.01° (about 1 km)</dd><dt>Dates</dt><dd>1998 onward</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://maps.s5p-pal.com/" target="_blank" rel="noopener">Sentinel-5P NO₂ maps</a><p>Average tropospheric nitrogen dioxide from TROPOMI.</p><p class="tip">A column amount through the lower atmosphere, not the concentration at ground level.</p></div><dl><dt>Detail</dt><dd>About 5.5 × 3.5 km (sensor)</dd><dt>Dates</dt><dd>2018–present</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://www.epa.gov/outdoor-air-quality-data" target="_blank" rel="noopener">EPA outdoor air monitors</a><p>US ground monitor measurements to compare with satellite estimates.</p><p class="tip">Load the CSV with Add Delimited Text Layer.</p></div><dl><dt>Detail</dt><dd>Points</dd><dt>Dates</dt><dd>1980–present</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+</section>
+<section class="group" data-topic="Water, ocean &amp; ice"><h3>Water, ocean &amp; ice</h3>
+<div class="src" data-login="None"><div><a href="https://global-surface-water.appspot.com/download" target="_blank" rel="noopener">JRC Global Surface Water</a><p>Where and how often surface water occurred, from Landsat.</p><p class="tip">The occurrence layer runs from 0 to 100 percent.</p></div><dl><dt>Detail</dt><dd>30 m</dd><dt>Dates</dt><dd>1984–2021</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="NASA"><div><a href="https://www.earthdata.nasa.gov/centers/po-daac" target="_blank" rel="noopener">NASA PO.DAAC</a><p>Sea surface temperature, sea level, winds, and SWOT water heights.</p><p class="tip">Choose Level 3 or 4 gridded products for QGIS.</p></div><dl><dt>Detail</dt><dd>Varies</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>NASA Earthdata</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://www.ncei.noaa.gov/products/optimum-interpolation-sst" target="_blank" rel="noopener">NOAA OISST</a><p>Daily global sea surface temperature.</p><p class="tip">Files are NetCDF. Good for regional ocean heat.</p></div><dl><dt>Detail</dt><dd>0.25° (about 25 km)</dd><dt>Dates</dt><dd>1981–present</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="NASA"><div><a href="https://www.earthdata.nasa.gov/centers/ob-daac" target="_blank" rel="noopener">NASA Ocean Biology</a><p>Chlorophyll and ocean color.</p><p class="tip">Use Level 3 mapped files. Coastal values can be unreliable in murky water.</p></div><dl><dt>Detail</dt><dd>Often 4 km (gridded)</dd><dt>Dates</dt><dd>1997–present</dd><dt>Account</dt><dd>NASA Earthdata</dd></dl></div>
+<div class="src" data-login="Copernicus Marine"><div><a href="https://data.marine.copernicus.eu/products" target="_blank" rel="noopener">Copernicus Marine</a><p>Ocean temperature, currents, sea level, and biogeochemistry.</p><p class="tip">Separate from the Copernicus Data Space account.</p></div><dl><dt>Detail</dt><dd>Varies</dd><dt>Dates</dt><dd>Varies</dd><dt>Account</dt><dd>Copernicus Marine</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://nsidc.org/data/seaice_index" target="_blank" rel="noopener">NSIDC Sea Ice Index</a><p>Arctic and Antarctic sea ice extent and concentration.</p><p class="tip">Uses polar stereographic projections. Set the project CRS to match.</p></div><dl><dt>Detail</dt><dd>25 km</dd><dt>Dates</dt><dd>1978–present</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+</section>
+<section class="group" data-topic="People &amp; cities"><h3>People &amp; cities</h3>
+<div class="src" data-login="None"><div><a href="https://www.worldpop.org/" target="_blank" rel="noopener">WorldPop</a><p>Modeled population counts and age structure by grid cell.</p><p class="tip">Check whether cells hold counts or density. Never average counts to get a total; sum them.</p></div><dl><dt>Detail</dt><dd>100 m and 1 km</dd><dt>Dates</dt><dd>2000 onward</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://human-settlement.emergency.copernicus.eu/" target="_blank" rel="noopener">Global Human Settlement Layer</a><p>Built-up area, population, and degree of urbanization.</p><p class="tip">Some years are projections.</p></div><dl><dt>Detail</dt><dd>10 m to 1 km</dd><dt>Dates</dt><dd>1975–2030</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+<div class="src" data-login="NASA"><div><a href="https://blackmarble.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA Black Marble</a><p>Nighttime lights, used for power outages and urban growth.</p><p class="tip">Data files come through NASA Earthdata. LED conversion can alter apparent brightness.</p></div><dl><dt>Detail</dt><dd>500 m</dd><dt>Dates</dt><dd>2012–present</dd><dt>Account</dt><dd>NASA Earthdata</dd></dl></div>
+<div class="src" data-login="None"><div><a href="https://www.naturalearthdata.com/downloads/" target="_blank" rel="noopener">Natural Earth</a><p>Countries, coastlines, rivers, and cities to frame your map.</p><p class="tip">Reference vectors, not remote sensing.</p></div><dl><dt>Detail</dt><dd>1:10m to 1:110m scale</dd><dt>Dates</dt><dd>Not a time series</dd><dt>Account</dt><dd>Not needed</dd></dl></div>
+</section>
+</div></section>
+
+<section id="qgis"><h2>Use it in QGIS</h2>
+<p>Menu names follow QGIS 3.44.</p>
+<h3>Load and prepare a raster</h3>
+<ol>
+<li>Unzip the download and keep the whole folder together. Some rasters need their sidecar files.</li>
+<li>Open <b>Layer → Add Layer → Add Raster Layer</b> and choose the file. GeoTIFF (<code>.tif</code>) and Sentinel-2 JPEG 2000 (<code>.jp2</code>) open directly. NetCDF (<code>.nc</code>) and HDF may ask you to select a sublayer. Choose GeoTIFF when the portal offers it.</li>
+<li>Merge adjoining tiles with <b>Raster → Miscellaneous → Merge</b>, or <b>Build Virtual Raster</b> to save disk space.</li>
+<li>Clip with <b>Raster → Extraction → Clip Raster by Mask Layer</b>.</li>
+<li>Reproject with <b>Raster → Projections → Warp</b>. Use a projected CRS, such as the local UTM zone, before measuring area, distance, or slope. Use nearest neighbor resampling for categories such as land cover and bilinear for continuous values such as elevation.</li>
+<li>Mask clouds and NoData, then apply any scale factor, before calculating statistics.</li>
+</ol>
+<h3>Make a color composite or NDVI</h3>
+<p>Satellite bands often arrive as separate files. Stack them with <b>Raster → Miscellaneous → Build Virtual Raster</b>, with “Place each input file into a separate band” checked. Then set red, green, and blue in the layer’s Symbology.</p>
+<div class="scroll"><table><thead><tr><th>Band</th><th>Landsat 8/9</th><th>Landsat 5/7</th><th>Sentinel-2</th></tr></thead><tbody>
+<tr><td>Blue</td><td>B2</td><td>B1</td><td>B2 (10 m)</td></tr><tr><td>Green</td><td>B3</td><td>B2</td><td>B3 (10 m)</td></tr><tr><td>Red</td><td>B4</td><td>B3</td><td>B4 (10 m)</td></tr><tr><td>Near infrared</td><td>B5</td><td>B4</td><td>B8 (10 m)</td></tr><tr><td>Shortwave infrared 1</td><td>B6</td><td>B5</td><td>B11 (20 m)</td></tr></tbody></table></div>
+<p>In <b>Raster → Raster Calculator</b>, convert the bands to reflectance first, then calculate NDVI:</p>
+<pre><code>("nir@1" - "red@1") / ("nir@1" + "red@1")</code></pre>
+<h3>Useful plugins</h3>
+<p>Install from <b>Plugins → Manage and Install Plugins</b>.</p>
+<ul>
+<li><a href="https://plugins.qgis.org/plugins/SemiAutomaticClassificationPlugin/" target="_blank" rel="noopener">Semi-Automatic Classification</a>: process imagery and classify land cover.</li>
+<li><a href="https://plugins.qgis.org/plugins/OpenTopography-DEM-Downloader/" target="_blank" rel="noopener">OpenTopography DEM Downloader</a>: download elevation for your map extent. Needs a free API key.</li>
+<li><a href="https://plugins.qgis.org/plugins/qgis_stac/" target="_blank" rel="noopener">STAC API Browser</a>: search cloud image catalogs from QGIS.</li>
+<li><a href="https://plugins.qgis.org/plugins/quick_map_services/" target="_blank" rel="noopener">QuickMapServices</a>: add basemaps. These are backdrops for viewing, not data for analysis.</li>
+</ul>
+<p>For more help, use the <a href="https://docs.qgis.org/3.44/en/docs/user_manual/" target="_blank" rel="noopener">QGIS user guide</a> and <a href="https://docs.qgis.org/3.44/en/docs/training_manual/" target="_blank" rel="noopener">training manual</a>.</p></section>
+
+<section id="scale"><h2>Scale factors</h2>
+<p>Many products store measurements as integers to save space. Convert them before you interpret them. Check the product page if yours is not listed.</p>
+<div class="scroll"><table><thead><tr><th>Product</th><th>Conversion</th><th>Result</th></tr></thead><tbody>
+<tr><td>Landsat Collection 2 Level-2 surface reflectance</td><td><code>DN * 0.0000275 - 0.2</code></td><td>Reflectance</td></tr>
+<tr><td>Landsat Collection 2 Level-2 surface temperature</td><td><code>DN * 0.00341802 + 149</code></td><td>Kelvin; subtract 273.15 for °C</td></tr>
+<tr><td>Sentinel-2 Level-2A, processing baseline 04.00 or later</td><td><code>(DN - 1000) / 10000</code></td><td>Reflectance</td></tr>
+<tr><td>MODIS land surface temperature (MOD11, MYD11)</td><td><code>DN * 0.02</code></td><td>Kelvin</td></tr>
+<tr><td>MODIS NDVI (MOD13, MYD13)</td><td><code>DN * 0.0001</code></td><td>NDVI</td></tr>
+</tbody></table></div>
+<p class="muted">References: <a href="https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products" target="_blank" rel="noopener">USGS Landsat scale factors</a> and <a href="https://sentiwiki.copernicus.eu/web/s2-products" target="_blank" rel="noopener">Sentinel-2 products</a>. Sentinel-2 scenes processed before baseline 04.00 (January 2022) have no 1000 offset. Some portals remove it for you, so check before subtracting.</p></section>
+
+<section id="cite"><h2>Document your data</h2>
+<p>Your poster needs a description of each dataset: how it was collected and processed, its integrity or accuracy, and where it is hosted. Record these when you download:</p>
+<ul><li>Product name, version, and provider</li><li>Scene ID or acquisition dates, and the date you downloaded it</li><li>Pixel size, CRS, and units</li><li>Published accuracy and known limitations</li><li>License, recommended citation or DOI, and link</li></ul></section>
+</main>
+<script>
+const groups=[...document.querySelectorAll(".group")],rows=[...document.querySelectorAll(".src")],$=i=>document.getElementById(i);
+let topic="All",noLogin=false;
+["All",...groups.map(g=>g.dataset.topic)].forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("aria-pressed",t==="All");b.onclick=()=>{topic=t;[...$("chips").children].forEach(c=>c.setAttribute("aria-pressed",c===b));draw()};$("chips").append(b)});
+$("nolog").onclick=e=>{noLogin=!noLogin;e.currentTarget.setAttribute("aria-pressed",noLogin);draw()};
+$("q").oninput=draw;
+function draw(){const q=$("q").value.trim().toLowerCase();let n=0;
+groups.forEach(g=>{let k=0;g.querySelectorAll(".src").forEach(r=>{const ok=(topic==="All"||g.dataset.topic===topic)&&(!noLogin||r.dataset.login==="None")&&(!q||(g.dataset.topic+" "+r.textContent).toLowerCase().includes(q));r.hidden=!ok;if(ok)k++});g.hidden=!k;n+=k});
+$("count").textContent=n?`Showing ${n} of ${rows.length} sources`:"No sources match. Clear the search or choose All."}
+$("filters").hidden=false;draw();
+</script>
+
+</body>
+</html>
